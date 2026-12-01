@@ -24,6 +24,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as RPostIdRouteImport } from './routes/r.$postId'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as ApiPublicChatMediaCleanupRouteImport } from './routes/api/public/chat-media-cleanup'
 import { Route as ApiPublicWebPushRouteImport } from './routes/api/public/web-push'
 
 const IndexRoute = IndexRouteImport.update({
@@ -100,6 +101,12 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChatMediaCleanupRoute =
+  ApiPublicChatMediaCleanupRouteImport.update({
+    id: '/api/public/chat-media-cleanup',
+    path: '/api/public/chat-media-cleanup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebPushRoute = ApiPublicWebPushRouteImport.update({
   id: '/api/public/web-push',
   path: '/api/public/web-push',
@@ -121,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof AuthenticatedChatRoute
   '/r/$postId': typeof RPostIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/api/public/chat-media-cleanup': typeof ApiPublicChatMediaCleanupRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
 }
 export interface FileRoutesByTo {
@@ -138,6 +146,7 @@ export interface FileRoutesByTo {
   '/chat': typeof AuthenticatedChatRoute
   '/r/$postId': typeof RPostIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/api/public/chat-media-cleanup': typeof ApiPublicChatMediaCleanupRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
 }
 export interface FileRoutesById {
@@ -157,6 +166,7 @@ export interface FileRoutesById {
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/r/$postId': typeof RPostIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/api/public/chat-media-cleanup': typeof ApiPublicChatMediaCleanupRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
 }
 export interface FileRouteTypes {
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/r/$postId'
     | '/u/$username'
+    | '/api/public/chat-media-cleanup'
     | '/api/public/web-push'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/r/$postId'
     | '/u/$username'
+    | '/api/public/chat-media-cleanup'
     | '/api/public/web-push'
   id:
     | '__root__'
@@ -211,6 +223,7 @@ export interface FileRouteTypes {
     | '/_authenticated/chat'
     | '/r/$postId'
     | '/u/$username'
+    | '/api/public/chat-media-cleanup'
     | '/api/public/web-push'
   fileRoutesById: FileRoutesById
 }
@@ -229,6 +242,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   RPostIdRoute: typeof RPostIdRoute
   UUsernameRoute: typeof UUsernameRoute
+  ApiPublicChatMediaCleanupRoute: typeof ApiPublicChatMediaCleanupRoute
   ApiPublicWebPushRoute: typeof ApiPublicWebPushRoute
 }
 
@@ -339,6 +353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat-media-cleanup': {
+      id: '/api/public/chat-media-cleanup'
+      path: '/api/public/chat-media-cleanup'
+      fullPath: '/api/public/chat-media-cleanup'
+      preLoaderRoute: typeof ApiPublicChatMediaCleanupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/web-push': {
       id: '/api/public/web-push'
       path: '/api/public/web-push'
@@ -375,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   RPostIdRoute: RPostIdRoute,
   UUsernameRoute: UUsernameRoute,
+  ApiPublicChatMediaCleanupRoute: ApiPublicChatMediaCleanupRoute,
   ApiPublicWebPushRoute: ApiPublicWebPushRoute,
 }
 export const routeTree = rootRouteImport

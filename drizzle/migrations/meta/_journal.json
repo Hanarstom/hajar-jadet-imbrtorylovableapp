@@ -36,6 +36,13 @@
       "when": 1793933925461,
       "tag": "0004_chat_keep_friend_after_clear",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796121484114,
+      "tag": "0005_chat_rich_messages",
+      "breakpoints": true
     }
   ]
 }

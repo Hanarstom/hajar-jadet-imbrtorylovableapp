@@ -48,6 +48,68 @@ export type Database = {
           },
         ]
       }
+      chat_cleanup_jobs: {
+        Row: {
+          created_at: string
+          id: string
+          secret: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          secret?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          secret?: string
+        }
+        Relationships: []
+      }
+      chat_contact_settings: {
+        Row: {
+          bubble: string
+          friendship_id: string
+          nickname: string
+          theme: string
+          typing_until: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bubble?: string
+          friendship_id: string
+          nickname?: string
+          theme?: string
+          typing_until?: string | null
+          user_id: string
+        }
+        Update: {
+          bubble?: string
+          friendship_id?: string
+          nickname?: string
+          theme?: string
+          typing_until?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_contact_settings_friendship_id_fkey"
+            columns: ["friendship_id"]
+            isOneToOne: false
+            referencedRelation: "chat_friendships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_contact_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_friendships: {
         Row: {
           created_at: string
@@ -173,11 +235,17 @@ export type Database = {
           body: string | null
           created_at: string
           deleted_at: string | null
+          delivered_at: string | null
+          duration_seconds: number | null
           edited_at: string | null
           friendship_id: string
           id: string
+          kind: string
+          media_path: string | null
+          opened_at: string | null
           reactions: NonNullable<Json>
           read_at: string | null
+          reel_id: string | null
           reply_to: string | null
           sender_id: string
         }
@@ -186,11 +254,17 @@ export type Database = {
           body?: string | null
           created_at?: string
           deleted_at?: string | null
+          delivered_at?: string | null
+          duration_seconds?: number | null
           edited_at?: string | null
           friendship_id: string
           id?: string
+          kind?: string
+          media_path?: string | null
+          opened_at?: string | null
           reactions?: NonNullable<Json>
           read_at?: string | null
+          reel_id?: string | null
           reply_to?: string | null
           sender_id: string
         }
@@ -198,11 +272,17 @@ export type Database = {
           body?: string | null
           created_at?: string
           deleted_at?: string | null
+          delivered_at?: string | null
+          duration_seconds?: number | null
           edited_at?: string | null
           friendship_id?: string
           id?: string
+          kind?: string
+          media_path?: string | null
+          opened_at?: string | null
           reactions?: NonNullable<Json>
           read_at?: string | null
+          reel_id?: string | null
           reply_to?: string | null
           sender_id?: string
         }
@@ -212,6 +292,13 @@ export type Database = {
             columns: ["friendship_id"]
             isOneToOne: false
             referencedRelation: "chat_friendships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_reel_id_fkey"
+            columns: ["reel_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
             referencedColumns: ["id"]
           },
           {
@@ -958,6 +1045,10 @@ export type Database = {
           username: string
         }[]
       }
+      chat_ack: {
+        Args: { _friendship?: string; _read?: boolean }
+        Returns: undefined
+      }
       chat_action: {
         Args: {
           _action: string
@@ -967,6 +1058,12 @@ export type Database = {
         }
         Returns: Json
       }
+      chat_can_message: { Args: { _friendship: string }; Returns: boolean }
+      chat_cleanup_paths: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      chat_consume_image: { Args: { _message: string }; Returns: string }
       chat_message_extra: {
         Args: {
           _action: string
@@ -976,7 +1073,24 @@ export type Database = {
         }
         Returns: undefined
       }
+      chat_send: {
+        Args: {
+          _body?: string
+          _duration?: number
+          _friendship: string
+          _kind?: string
+          _path?: string
+          _reel?: string
+          _reply?: string
+        }
+        Returns: string
+      }
       chat_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      chat_typing: {
+        Args: { _friendship: string; _typing: boolean }
+        Returns: undefined
+      }
+      chat_typing_state: { Args: { _friendship: string }; Returns: boolean }
       claim_push_deliveries: {
         Args: { _event: string }
         Returns: {
@@ -996,6 +1110,10 @@ export type Database = {
       }
       clear_chat_history: {
         Args: { _both?: boolean; _friendship: string }
+        Returns: undefined
+      }
+      enqueue_chat_cleanup: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       evaluate_referral_activity: {

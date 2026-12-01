@@ -24,3 +24,7 @@
 - Keep chat under the authenticated chat route with exact-ID discovery; private IDs, friendships, blocks and message mutations are authorized by database RPCs rather than client-supplied identity, so public profiles never expose chat IDs.
 - Reuse push_events, notifications and the existing Web Push endpoint for targeted chat alerts; verify recipient and blocks again at delivery to avoid stale or misdirected notifications.
 - Chat uses participant-scoped Realtime with paginated reads and polling fallback; sender deletion clears stored message content for both participants without changing public post behavior.
+- Rich messages extend the existing message table and RPCs; atomic reply insertion avoids linking a reply to the wrong concurrent message.
+- Chat attachments live in a private bucket: audio reads require an unblocked accepted friendship, and view-once images use an atomic recipient RPC followed by server delivery and removal so no reusable image URL is exposed.
+- Chat uses private per-user data-free doorbells, authenticated typing RPCs, and owner-scoped per-conversation appearance/nickname settings to avoid leaking private activity.
+- Only the main home ad may scale proportionally; preserve its script and the native creative ratio because a genuinely wide slim placement requires provider-issued ad code.

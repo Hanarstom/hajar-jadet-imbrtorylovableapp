@@ -12,12 +12,13 @@ const AD_HTML = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,bo
 </body></html>`;
 
 export function SponsoredSlot({ id }: { id: string }) {
+  const compact = id === 'feed-top';
   return (
-    <div className="glass rounded-2xl p-3">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/70">
+    <div className={compact ? 'border-y border-border py-1' : 'glass rounded-2xl p-3'}>
+      <p className={compact ? 'text-center text-[10px] text-muted-foreground' : 'mb-2 text-[10px] font-semibold uppercase text-primary/70'}>
         Sponsored Content
       </p>
-      <div className="flex justify-center">
+      <div className={compact ? 'compact-main-ad' : 'flex justify-center'}>
         <iframe
           id={`adsterra-${id}`}
           title={`Sponsored content ${id}`}

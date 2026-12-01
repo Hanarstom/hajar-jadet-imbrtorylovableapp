@@ -15,8 +15,8 @@ export function ChatMediaComposer({ userId, friendship, reply, onSent, onBusy }:
   const [image, setImage] = useState<Blob>();
   const [imageUrl, setImageUrl] = useState<string>();
   const [sending, setSending] = useState(false);
-  const recorder = useRef<MediaRecorder>();
-  const stream = useRef<MediaStream>();
+  const recorder = useRef<MediaRecorder | undefined>(undefined);
+  const stream = useRef<MediaStream | undefined>(undefined);
   const chunks = useRef<Blob[]>([]);
   const cancelled = useRef(false);
   const alive = useRef(true);

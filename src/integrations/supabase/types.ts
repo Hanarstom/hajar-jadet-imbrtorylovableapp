@@ -20,6 +20,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -56,6 +57,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -95,6 +97,7 @@ export type Database = {
           friendship_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cleared_at?: string
           friendship_id: string
@@ -127,6 +130,7 @@ export type Database = {
           code: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           user_id: string
@@ -151,6 +155,7 @@ export type Database = {
           user_id: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           user_id: string
@@ -171,11 +176,12 @@ export type Database = {
           edited_at: string | null
           friendship_id: string
           id: string
-          reactions: Json
+          reactions: NonNullable<Json>
           read_at: string | null
           reply_to: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -183,7 +189,7 @@ export type Database = {
           edited_at?: string | null
           friendship_id: string
           id?: string
-          reactions?: Json
+          reactions?: NonNullable<Json>
           read_at?: string | null
           reply_to?: string | null
           sender_id: string
@@ -195,7 +201,7 @@ export type Database = {
           edited_at?: string | null
           friendship_id?: string
           id?: string
-          reactions?: Json
+          reactions?: NonNullable<Json>
           read_at?: string | null
           reply_to?: string | null
           sender_id?: string
@@ -230,6 +236,7 @@ export type Database = {
           sound_enabled: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           hide_presence?: boolean
           sound_enabled?: boolean
@@ -259,6 +266,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -306,6 +314,7 @@ export type Database = {
           user_id: string
           watch_seconds: number
         }
+        ComputedFields: never
         Insert: {
           day?: string
           reels_posted?: number
@@ -326,6 +335,7 @@ export type Database = {
           follower_id: string
           following_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -350,6 +360,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           chat_id?: string | null
@@ -393,6 +404,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body?: string
@@ -422,6 +434,7 @@ export type Database = {
           post_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -455,6 +468,7 @@ export type Database = {
           video_url: string | null
           views_count: number
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -506,6 +520,7 @@ export type Database = {
           verification_status: string
           watch_hours: number
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -557,6 +572,7 @@ export type Database = {
           status: string
           subscription_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           event_id: string
@@ -602,6 +618,7 @@ export type Database = {
           recipient_id: string | null
           secret: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           chat_id?: string | null
@@ -635,6 +652,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -661,6 +679,7 @@ export type Database = {
           type: Database["public"]["Enums"]["reaction_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -691,6 +710,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -722,6 +742,7 @@ export type Database = {
           signup_reward_paid: boolean
           status: string
         }
+        ComputedFields: never
         Insert: {
           activity_reward_paid?: boolean
           created_at?: string
@@ -750,6 +771,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -779,6 +801,7 @@ export type Database = {
           image_url: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -810,6 +833,7 @@ export type Database = {
           balance: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           user_id: string
@@ -825,6 +849,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: string
           user_id: string
@@ -844,6 +869,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gender: string
@@ -871,6 +897,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -898,6 +925,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           binance_id: string
@@ -948,7 +976,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      chat_state: { Args: never; Returns: Json }
+      chat_state: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_push_deliveries: {
         Args: { _event: string }
         Returns: {
@@ -974,9 +1002,12 @@ export type Database = {
         Args: { _user: string }
         Returns: undefined
       }
-      has_chat_admin_role: { Args: never; Returns: boolean }
+      has_chat_admin_role: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       leaderboard_24h: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           display_name: string
@@ -989,7 +1020,10 @@ export type Database = {
         Args: { _meta: string; _post_id: string; _type: string }
         Returns: undefined
       }
-      purge_expired_chat: { Args: never; Returns: undefined }
+      purge_expired_chat: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       record_watch_time: { Args: { _seconds: number }; Returns: undefined }
       register_post_view: { Args: { _post_id: string }; Returns: undefined }
       register_profile_view: {
@@ -1005,7 +1039,7 @@ export type Database = {
         Args: { _gender: string; _photo_path: string }
         Returns: string
       }
-      touch_presence: { Args: never; Returns: undefined }
+      touch_presence: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       reaction_type: "like" | "love" | "haha" | "sad"

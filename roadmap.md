@@ -25,6 +25,8 @@
 - [x] Ensure text posts published with the red button appear in the shared home feed, retaining comments and reactions; refresh the existing feed every 10 seconds for members with the page already open.
 - [x] Verify publishing, public visibility in a pre-opened guest feed, profile visibility, persisted commenting and liking through the UI. Removed only the temporary test post through its owner delete control; existing ads and data unchanged.
 # Current chat upgrade
-- [ ] Upgrade existing chat bubbles, voice messages, real delivery receipts, atomic view-once images, reel sharing, per-conversation personalization, nicknames, reply navigation, reactions and live typing without removing friendships.
-- [ ] Compact only the main home advertising slot without clipping or distorting its creative.
+- [x] Upgrade existing chat bubbles, voice messages, real delivery receipts, atomic view-once images, reel sharing, per-conversation personalization, nicknames, reply navigation, reactions and live typing without removing friendships.
+- [x] Compact only the main home advertising slot without clipping or distorting its creative.
 - [ ] Verify new chat rules with tests and two-party UI flows; disclose device and screenshot limitations.
+- [ ] Two-account live test of voice, view-once, receipts and typing (needs owner test with two real accounts).
+- [x] Optional Google sign-in on the sign-in page and Gmail linking from settings (same-email accounts merge).

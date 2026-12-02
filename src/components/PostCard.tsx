@@ -29,6 +29,7 @@ import {
 import { countryFlag } from "@/lib/countries";
 import { VerifiedBadge, verifiedNameClass } from "@/components/VerifiedName";
 import { maybeShowPopunder } from "@/lib/adsterra";
+import { ShareReelDialog } from "@/components/chat/ShareReelDialog";
 
 
 export const POST_SELECT =
@@ -71,6 +72,7 @@ export function PostCard({
   const [showComments, setShowComments] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showMore, setShowMore] = useState(false);
+  const [shareChat, setShareChat] = useState(false);
   const platform = detectPlatform(post.video_url);
   const embed = reelEmbedUrl(post.video_url);
   const viewed = useRef(false);
@@ -251,6 +253,7 @@ export function PostCard({
         </div>
       </div>
 
+      {post.video_url && <ShareReelDialog reelId={post.id} userId={currentUserId} open={shareChat} onOpenChange={setShareChat} />}
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
         <div className="relative">
           <Button
@@ -269,6 +272,14 @@ export function PostCard({
               >
                 <Copy className="h-4 w-4 text-primary" /> نسخ الرابط
               </button>
+              {post.video_url && (
+                <button
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold hover:bg-secondary"
+                  onClick={() => { setShowShare(false); setShareChat(true); }}
+                >
+                  <Share2 className="h-4 w-4 text-primary" /> إرسال في الدردشة
+                </button>
+              )}
             </div>
           )}
         </div>

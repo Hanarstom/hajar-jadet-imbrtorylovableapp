@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Layout } from "@/components/Layout";
+import { GoogleButton } from "@/components/GoogleButton";
 import { COUNTRIES } from "@/lib/countries";
 import { captureReferralFromUrl, clearReferralCode, deviceFingerprint, storedReferralCode } from "@/lib/fingerprint";
 
@@ -134,7 +135,12 @@ function AuthPage() {
           {mode === "login" ? "Welcome back" : "Create your account"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">Neon creator network</p>
-        <form className="mt-5 space-y-3" onSubmit={submit}>
+        <div className="mt-5 space-y-2" dir="rtl">
+          <GoogleButton onDone={() => navigate({ to: "/" })} />
+          <p className="text-center text-xs text-muted-foreground">استخدم نفس بريد Gmail المسجّل لديك لتدخل حسابك الحالي نفسه.</p>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />أو<span className="h-px flex-1 bg-border" /></div>
+        </div>
+        <form className="mt-3 space-y-3" onSubmit={submit}>
           {mode === "signup" && (
             <div>
               <Label htmlFor="username">Username</Label>

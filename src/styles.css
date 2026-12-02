@@ -164,8 +164,8 @@ html.light {
 .chat-typing-dot:nth-child(2) { animation-delay: 150ms; }
 .chat-typing-dot:nth-child(3) { animation-delay: 300ms; }
 @keyframes chat-typing { 50% { transform: translateY(-4px); opacity: .5; } }
-.compact-main-ad { width: 120px; height: 100px; position: relative; margin-inline: auto; }
-.compact-main-ad iframe { position: absolute; inset: 0; transform: scale(.4); transform-origin: top left; }
+.compact-main-ad { width: 96px; height: 80px; position: relative; margin-inline: auto; }
+.compact-main-ad iframe { position: absolute; inset: 0; transform: scale(.32); transform-origin: top left; }
 @media (min-width: 640px) {
   .post-card { padding-inline: 24px; }
   .platform-header-tools > button, .platform-header-tools > a { width: 40px; height: 40px; }

@@ -28,3 +28,6 @@
 - Chat attachments live in a private bucket: audio reads require an unblocked accepted friendship, and view-once images use an atomic recipient RPC followed by server delivery and removal so no reusable image URL is exposed.
 - Chat uses private per-user data-free doorbells, authenticated typing RPCs, and owner-scoped per-conversation appearance/nickname settings to avoid leaking private activity.
 - Only the main home ad may scale proportionally; preserve its script and the native creative ratio because a genuinely wide slim placement requires provider-issued ad code.
+
+## Google sign-in
+- Google uses the managed Lovable OAuth helper; linking relies on same verified email merging into the existing account, so no duplicate accounts or manual identity linking.

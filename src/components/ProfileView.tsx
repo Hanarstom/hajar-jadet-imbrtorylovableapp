@@ -11,7 +11,8 @@ import { PostCard, POST_SELECT, type FeedPost } from "@/components/PostCard";
 import { useSession } from "@/hooks/useSession";
 import { PresenceBadge } from "@/components/PresenceBadge";
 import { formatCount } from "@/lib/neon";
-import { cropToSquare, uploadMedia, useMediaUrl } from "@/lib/media";
+import { Avatar } from "@/components/Avatar";
+import { AvatarPicker } from "@/components/AvatarPicker";
 import { ReelGrid } from "@/components/ReelGrid";
 import { InfiniteScrollTrigger } from "@/components/InfiniteScrollTrigger";
 import { countryFlag } from "@/lib/countries";
@@ -233,7 +234,6 @@ export function ProfileView({ username }: { username: string }) {
     },
   });
 
-  const avatarUrl = useMediaUrl(profile.data?.avatar_url);
 
   // من دعاني: قائمة الداعين وفق نظام الإحالة (الخصوصية مطبقة على مستوى قاعدة البيانات)
   const inviters = useQuery({
@@ -259,13 +259,11 @@ export function ProfileView({ username }: { username: string }) {
       }));
     },
   });
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [picking, setPicking] = useState(false);
 
   const uploadAvatar = useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async (path: string) => {
       if (!user) throw new Error("Sign in to update your picture");
-      const blob = await cropToSquare(file, 512);
-      const path = await uploadMedia(user.id, "avatars", blob);
       const { error } = await supabase
         .from("profiles")
         .update({ avatar_url: path })
@@ -281,6 +279,7 @@ export function ProfileView({ username }: { username: string }) {
       } as unknown as { _type: string; _post_id: string; _meta: string });
     },
     onSuccess: () => {
+      setPicking(false);
       toast.success("تم تحديث الصورة ونشرها بالرئيسية");
       qc.invalidateQueries({ queryKey: ["profile", username] });
       qc.invalidateQueries({ queryKey: ["feed"] });
@@ -303,34 +302,13 @@ export function ProfileView({ username }: { username: string }) {
     <div className="space-y-4">
       <section className="relative border-b border-border py-6 text-center">
         <div className="relative mx-auto h-28 w-28">
-          <span className="relative grid h-28 w-28 place-items-center overflow-hidden rounded-full border-2 border-border bg-secondary text-3xl font-bold">
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={`${p.display_name} avatar`}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              (p.display_name || p.username).charAt(0).toUpperCase()
-            )}
-          </span>
+          <Avatar src={p.avatar_url} name={p.display_name || p.username} className="relative h-28 w-28 border-2 border-border text-3xl font-bold" />
           {isMe && (
             <>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) uploadAvatar.mutate(f);
-                  e.target.value = "";
-                }}
-              />
               <button
                 type="button"
                 aria-label="Change profile picture"
-                onClick={() => fileRef.current?.click()}
+                onClick={() => setPicking(true)}
                 disabled={uploadAvatar.isPending}
                 className="absolute -bottom-1 right-0 grid h-9 w-9 place-items-center rounded-full border border-primary/60 bg-background text-primary shadow-neon"
               >
@@ -339,8 +317,11 @@ export function ProfileView({ username }: { username: string }) {
             </>
           )}
         </div>
+        {isMe && picking && (
+          <AvatarPicker current={p.avatar_url} saving={uploadAvatar.isPending} onPick={(id) => uploadAvatar.mutate(`preset:${id}`)} onClose={() => setPicking(false)} />
+        )}
         {isMe && uploadAvatar.isPending && (
-          <p className="mt-2 text-xs text-muted-foreground">Uploading…</p>
+          <p className="mt-2 text-xs text-muted-foreground">جارٍ الحفظ…</p>
         )}
 
         {editing ? (

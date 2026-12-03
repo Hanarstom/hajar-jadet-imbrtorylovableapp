@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Heart, MessageCircle, UserPlus } from "lucide-react";
+import { Bell, Heart, MessageCircle, Trash2, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
@@ -97,6 +97,17 @@ function Notifications() {
     },
   });
 
+  const clearAll = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("notifications").delete().eq("user_id", user!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["notifications", user?.id] });
+      qc.invalidateQueries({ queryKey: ["notif-unread", user?.id] });
+    },
+  });
+
   // Opening the tab resets the red counter.
   useEffect(() => {
     if (user && (list.data ?? []).some((n) => !n.is_read) && !markRead.isPending) {
@@ -120,7 +131,7 @@ function Notifications() {
   return (
     <Layout>
       <div dir="rtl" className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="flex items-center gap-2 text-lg font-black">
             <Bell className="h-5 w-5 text-destructive" /> الإشعارات
           </h1>
@@ -131,6 +142,14 @@ function Notifications() {
             disabled={markRead.isPending}
           >
             تحديد كمقروء
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={clearAll.isPending || !list.data?.length}
+            onClick={() => { if (confirm("هل تريد حذف جميع إشعاراتك؟ لا يمكن التراجع.")) clearAll.mutate(); }}
+          >
+            <Trash2 className="h-4 w-4" /> حذف جميع الإشعارات
           </Button>
         </div>
 

@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      call_signals: {
+        Row: {
+          call_id: string
+          created_at: string
+          from_id: string
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          to_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          call_id: string
+          created_at?: string
+          from_id: string
+          id?: string
+          kind: string
+          payload?: NonNullable<Json>
+          to_id: string
+        }
+        Update: {
+          call_id?: string
+          created_at?: string
+          from_id?: string
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          to_id?: string
+        }
+        Relationships: []
+      }
       chat_blocks: {
         Row: {
           blocked_id: string
@@ -883,6 +914,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          embed_url: string | null
           expires_at: string
           id: string
           image_url: string | null
@@ -892,6 +924,7 @@ export type Database = {
         Insert: {
           body?: string
           created_at?: string
+          embed_url?: string | null
           expires_at?: string
           id?: string
           image_url?: string | null
@@ -900,6 +933,7 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          embed_url?: string | null
           expires_at?: string
           id?: string
           image_url?: string | null
@@ -1152,6 +1186,10 @@ export type Database = {
       request_withdrawal: {
         Args: { _amount: number; _binance_id: string }
         Returns: string
+      }
+      send_call_signal: {
+        Args: { _call: string; _kind: string; _payload?: Json; _to: string }
+        Returns: undefined
       }
       submit_verification: {
         Args: { _gender: string; _photo_path: string }

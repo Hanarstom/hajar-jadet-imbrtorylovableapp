@@ -62,11 +62,13 @@ export type FeedPost = {
 export function PostCard({
   post,
   currentUserId,
+  variant = "feed",
 }: {
   post: FeedPost;
   currentUserId?: string | undefined;
   /** Kept for compatibility — reels always play inline now. */
   unlocked?: boolean;
+  variant?: "feed" | "reel";
 }) {
   const qc = useQueryClient();
   const [showComments, setShowComments] = useState(false);
@@ -226,6 +228,7 @@ export function PostCard({
       {post.content && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{post.content}</p>}
       {post.hashtags && <p className="mt-1 text-sm text-primary">{post.hashtags}</p>}
 
+      <div className={variant === "reel" ? "reel-watch-layout" : ""}>
       {embed && (
         <ReelFrame
           postId={post.id}
@@ -237,7 +240,7 @@ export function PostCard({
       )}
 
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="reel-primary-actions mt-4 flex flex-wrap items-center justify-between gap-3">
         <Reactions postId={post.id} currentUserId={currentUserId} />
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1" title="المشاهدات">
@@ -254,7 +257,7 @@ export function PostCard({
       </div>
 
       {post.video_url && <ShareReelDialog reelId={post.id} userId={currentUserId} open={shareChat} onOpenChange={setShareChat} />}
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
+      <div className="reel-secondary-actions mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
         <div className="relative">
           <Button
             variant="ghost"
@@ -334,6 +337,7 @@ export function PostCard({
         <span className="ms-auto text-[10px] text-muted-foreground">
           {new Date(post.created_at).toLocaleString()}
         </span>
+      </div>
       </div>
 
       {showComments && <Comments postId={post.id} currentUserId={currentUserId} />}

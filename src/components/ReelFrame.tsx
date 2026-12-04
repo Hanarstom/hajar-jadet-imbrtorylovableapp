@@ -96,7 +96,7 @@ export function ReelFrame({
   return (
     <div
       ref={wrapRef}
-      className="reel-frame relative mt-4 overflow-hidden rounded-lg bg-secondary"
+      className="reel-frame relative overflow-hidden rounded-lg bg-secondary"
     >
       {active ? (
         <iframe

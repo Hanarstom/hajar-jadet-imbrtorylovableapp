@@ -62,7 +62,7 @@ function Reels() {
         {reels.isLoading && <p className="text-sm text-muted-foreground">جارٍ تحميل الريلز…</p>}
         {reelPosts.map((post, i) => (
           <div key={post.id} className="space-y-4">
-            <PostCard post={post} currentUserId={user?.id} />
+            <PostCard post={post} currentUserId={user?.id} variant="reel" />
             <SponsoredSlot id={`reels-${i}`} />
           </div>
         ))}

@@ -18,7 +18,6 @@ import { Avatar } from "@/components/Avatar";
 import { Comments } from "@/components/Comments";
 import { Reactions } from "@/components/Reactions";
 import { PlatformIcon } from "@/components/PlatformIcons";
-import { PresenceBadge } from "@/components/PresenceBadge";
 import { ReelFrame } from "@/components/ReelFrame";
 import {
   detectPlatform,
@@ -29,6 +28,7 @@ import {
 import { countryFlag } from "@/lib/countries";
 import { VerifiedBadge, verifiedNameClass } from "@/components/VerifiedName";
 import { maybeShowPopunder } from "@/lib/adsterra";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ShareReelDialog } from "@/components/chat/ShareReelDialog";
 
 
@@ -121,7 +121,7 @@ export function PostCard({
         .from("saves")
         .select("post_id")
         .eq("post_id", post.id)
-        .eq("user_id", currentUserId!)
+        .eq("user_id", currentUserId ?? "")
         .maybeSingle();
       if (error) throw error;
       return !!data;
@@ -177,8 +177,26 @@ export function PostCard({
     setShowShare(false);
   }
 
+  const commentCount = useQuery({ queryKey: ['comment-count', post.id], queryFn: async () => { const {count,error}=await supabase.from('comments').select('id',{count:'exact',head:true}).eq('post_id',post.id); if(error) throw error; return count ?? 0; }, refetchInterval: 15000 });
+  const following = useQuery({queryKey:['post-follow',post.user_id,currentUserId],enabled:!!currentUserId && currentUserId!==post.user_id, queryFn:async()=>{const {data,error}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId ?? '').eq('following_id',post.user_id).maybeSingle();if(error)throw error;return !!data;}});
+  const follow = useMutation({mutationFn:async()=>{if(!currentUserId)throw new Error('سجّل الدخول للمتابعة'); const result=following.data ? await supabase.from('follows').delete().eq('follower_id',currentUserId).eq('following_id',post.user_id) : await supabase.from('follows').insert({follower_id:currentUserId,following_id:post.user_id});if(result.error)throw result.error;},onSuccess:()=>{void qc.invalidateQueries({queryKey:['post-follow']});void qc.invalidateQueries({queryKey:['follows']});},onError:(e:Error)=>toast.error(e.message)});
+  if (variant === 'reel') return <article className="reel-post" aria-label={post.content || 'ريل'}>
+    {embed && <ReelFrame postId={post.id} embed={embed} platform={platform} title={post.content || 'ريل'} immersive onVisibleTwoSeconds={() => void registerView()} />}
+    <div className="reel-overlay-actions">
+      <Reactions postId={post.id} currentUserId={currentUserId} vertical />
+      <Button variant="ghost" className="reel-action" aria-label="تعليقات الريل" onClick={()=>setShowComments(true)}><MessageCircle className="h-7 w-7"/><span>{commentCount.data ?? 0}</span></Button>
+      <Button variant="ghost" className="reel-action" aria-label="مشاركة الريل" onClick={()=>setShowShare(true)}><Share2 className="h-7 w-7"/><span>مشاركة</span></Button>
+      <Button variant="ghost" className="reel-action" aria-label="حفظ الريل" onClick={()=>toggleSave.mutate()}><Bookmark className={`h-7 w-7 ${saved.data?'fill-current':''}`}/><span>حفظ</span></Button>
+      <Button variant="ghost" className="reel-action" aria-label="خيارات الريل" onClick={()=>setShowMore(true)}><MoreHorizontal className="h-6 w-6"/></Button>
+    </div>
+    <div dir="rtl" className="reel-caption"><div className="flex items-center gap-2"><Link to="/u/$username" params={{username:post.profiles?.username ?? ''}} className="flex min-w-0 items-center gap-2"><Avatar src={post.profiles?.avatar_url} name={post.profiles?.display_name} className="h-9 w-9 shrink-0"/><span className="truncate font-bold">{post.profiles?.display_name || post.profiles?.username}</span></Link>{currentUserId!==post.user_id && <Button variant="outline" size="sm" className="reel-follow" disabled={follow.isPending} onClick={()=>follow.mutate()}>{following.data?'متابَع':'متابعة'}</Button>}</div><p className="mt-2 line-clamp-2 text-sm">{post.content}</p>{post.hashtags && <p className="line-clamp-1 text-xs">{post.hashtags}</p>}<span className="mt-1 inline-flex items-center gap-1 text-xs"><Eye className="h-3 w-3"/>{formatCount(views.data ?? 0)}</span></div>
+    <Dialog open={showComments} onOpenChange={setShowComments}><DialogContent dir="rtl" className="max-h-[75dvh] overflow-y-auto"><DialogTitle>التعليقات</DialogTitle><Comments postId={post.id} currentUserId={currentUserId}/></DialogContent></Dialog>
+    <Dialog open={showShare} onOpenChange={setShowShare}><DialogContent dir="rtl" className="max-w-sm"><DialogTitle>مشاركة الريل</DialogTitle><Button variant="outline" onClick={()=>void copyNeonLink()}><Copy className="h-4 w-4"/>نسخ الرابط</Button><Button variant="outline" onClick={()=>{setShowShare(false);setShareChat(true);}}><Share2 className="h-4 w-4"/>إرسال في الدردشة</Button></DialogContent></Dialog>
+    <Dialog open={showMore} onOpenChange={setShowMore}><DialogContent dir="rtl" className="max-w-sm"><DialogTitle>خيارات الريل</DialogTitle><Button variant="outline" onClick={()=>{if(post.video_url)openViaDirectLink(post.video_url);}}><Play className="h-4 w-4"/>فتح المصدر</Button>{currentUserId===post.user_id && <Button variant="destructive" onClick={()=>removePost.mutate()}><Trash2 className="h-4 w-4"/>حذف الريل</Button>}</DialogContent></Dialog>
+    <ShareReelDialog reelId={post.id} userId={currentUserId} open={shareChat} onOpenChange={setShareChat}/>
+  </article>;
   return (
-    <article className="post-card border-b border-border py-5">
+    <article className="post-card border border-border bg-card p-4">
       <header dir="rtl" className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <Link
           to="/u/$username"
@@ -207,7 +225,7 @@ export function PostCard({
             <span className="block text-xs text-muted-foreground">
               @{post.profiles?.username}
             </span>
-            <PresenceBadge lastSeenAt={post.profiles?.last_seen_at} isOnline={post.profiles?.is_online} />
+            <time className="block text-xs text-muted-foreground" dateTime={post.created_at}>{new Date(post.created_at).toLocaleString("ar", {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</time>
           </span>
         </Link>
         <div className="flex items-center gap-1">
@@ -225,7 +243,7 @@ export function PostCard({
         </div>
       </header>
 
-      {post.content && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{post.content}</p>}
+      {post.content && <p className="mt-3 whitespace-pre-wrap text-base leading-relaxed">{post.content}</p>}
       {post.hashtags && <p className="mt-1 text-sm text-primary">{post.hashtags}</p>}
 
       <div className={variant === "reel" ? "reel-watch-layout" : ""}>
@@ -251,7 +269,7 @@ export function PostCard({
             className="flex items-center gap-1 hover:text-foreground"
             onClick={() => setShowComments((v) => !v)}
           >
-            <MessageCircle className="h-4 w-4" /> التعليقات
+            <MessageCircle className="h-4 w-4" /> التعليقات {commentCount.data ?? 0}
           </button>
         </div>
       </div>
@@ -316,7 +334,7 @@ export function PostCard({
                 <button
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold hover:bg-secondary"
                   onClick={() => {
-                    openViaDirectLink(post.video_url!);
+                    if (post.video_url) openViaDirectLink(post.video_url);
                     setShowMore(false);
                   }}
                 >

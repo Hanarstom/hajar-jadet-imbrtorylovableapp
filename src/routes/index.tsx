@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { Video, FileText } from "lucide-react";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -46,7 +48,7 @@ function Feed() {
       const { data, error } = await supabase
         .from("profiles")
         .select("display_name, avatar_url")
-        .eq("id", user!.id)
+        .eq("id", user?.id ?? "")
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -74,16 +76,16 @@ function Feed() {
 
   return (
     <Layout>
-      <div className="space-y-4">
+      <div className="social-feed space-y-3">
         <Stories />
 
         {user ? (
-          <div className="glass rounded-2xl p-3">
-            <button
+          <div className="social-composer border border-border bg-card p-3">
+            <Button variant="ghost"
               type="button"
               dir="rtl"
               onClick={() => setComposing((v) => !v)}
-              className="flex w-full items-center gap-3"
+              className="h-auto w-full justify-start gap-3 px-0"
             >
               <Avatar
                 src={me.data?.avatar_url}
@@ -93,7 +95,8 @@ function Feed() {
               <span className="flex-1 rounded-full bg-secondary/70 px-4 py-2.5 text-right text-sm text-muted-foreground">
                 بم تفكر؟
               </span>
-            </button>
+            </Button>
+            <div dir="rtl" className="mt-3 flex items-center gap-2 border-t border-border pt-2"><Button variant="ghost" size="sm" onClick={() => setComposing(true)}><Video className="h-4 w-4 text-primary"/>ريلز</Button><Button variant="ghost" size="sm" onClick={() => document.querySelector<HTMLButtonElement>('.create-post')?.click()}><FileText className="h-4 w-4 text-destructive"/>منشور كتابي</Button></div>
             {composing && (
               <div className="mt-3 border-t border-border pt-3">
                 <ReelComposer userId={user.id} />

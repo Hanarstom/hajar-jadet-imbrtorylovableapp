@@ -1,3 +1,5 @@
+import { Heart } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,7 +19,9 @@ const REACTIONS: { type: ReactionType; emoji: string; label: string }[] = [
 export function Reactions({
   postId,
   currentUserId,
+  vertical = false,
 }: {
+  vertical?: boolean;
   postId: string;
   currentUserId?: string | undefined;
 }) {
@@ -76,19 +80,9 @@ export function Reactions({
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className={cn(
-            "flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold transition-colors hover:border-primary/60 hover:text-foreground",
-            active ? "border-primary/60 text-primary" : "text-muted-foreground",
-          )}
-        >
-          <span className="text-sm leading-none">{active?.emoji ?? "👍"}</span>
-          {active?.label ?? "تفاعل"}
-        </button>
-        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+      <div className={vertical ? "flex flex-col items-center" : "flex items-center gap-2"}>
+        <Button type="button" variant="ghost" aria-label="التفاعل مع المنشور" onClick={() => setOpen(v => !v)} className={cn(vertical ? "reel-action" : "gap-2 text-muted-foreground", active && "text-primary")}>{vertical ? <><Heart className={cn("h-7 w-7", active && "fill-current")} /><span>{total}</span></> : <><span>{active?.emoji ?? "👍"}</span>{active?.label ?? "أعجبني"}</>}</Button>
+        {!vertical && <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
           {counts
             .filter((c) => c.count > 0)
             .map((c) => (
@@ -98,13 +92,13 @@ export function Reactions({
               </span>
             ))}
           {total > 0 && <span className="text-muted-foreground/70">· {total}</span>}
-        </div>
+        </div>}
       </div>
 
       {open && (
-        <div className="glass absolute bottom-9 left-0 z-20 flex gap-1 rounded-full p-1.5 shadow-neon">
+        <div className="glass absolute bottom-12 right-0 z-20 flex gap-1 rounded-full p-1.5 shadow-neon">
           {REACTIONS.map((r) => (
-            <button
+            <Button variant="ghost" size="icon"
               key={r.type}
               type="button"
               title={r.label}
@@ -119,7 +113,7 @@ export function Reactions({
               )}
             >
               {r.emoji}
-            </button>
+            </Button>
           ))}
         </div>
       )}

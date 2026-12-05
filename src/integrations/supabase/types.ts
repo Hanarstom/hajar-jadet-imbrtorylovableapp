@@ -184,6 +184,30 @@ export type Database = {
           },
         ]
       }
+      chat_hidden_conversations: {
+        Row: {
+          friendship_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          friendship_id: string
+          user_id: string
+        }
+        Update: {
+          friendship_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_hidden_conversations_friendship_id_fkey"
+            columns: ["friendship_id"]
+            isOneToOne: false
+            referencedRelation: "chat_friendships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_history_clears: {
         Row: {
           cleared_at: string
@@ -375,6 +399,34 @@ export type Database = {
           },
         ]
       }
+      chat_private_locks: {
+        Row: {
+          attempts: number
+          expires_at: string | null
+          pin_hash: string
+          token_hash: string | null
+          user_id: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          expires_at?: string | null
+          pin_hash: string
+          token_hash?: string | null
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          expires_at?: string | null
+          pin_hash?: string
+          token_hash?: string | null
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           body: string
@@ -544,6 +596,36 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      post_shares: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_shares_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       post_views: {
         Row: {
@@ -1092,12 +1174,22 @@ export type Database = {
         }
         Returns: Json
       }
+      chat_action_internal: {
+        Args: {
+          _action: string
+          _body?: string
+          _code?: string
+          _target?: string
+        }
+        Returns: Json
+      }
       chat_can_message: { Args: { _friendship: string }; Returns: boolean }
       chat_cleanup_paths: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
       chat_consume_image: { Args: { _message: string }; Returns: string }
+      chat_is_hidden: { Args: { _friendship: string }; Returns: boolean }
       chat_message_extra: {
         Args: {
           _action: string
@@ -1107,6 +1199,44 @@ export type Database = {
         }
         Returns: undefined
       }
+      chat_private_messages: {
+        Args: { _before?: string; _friendship: string; _token: string }
+        Returns: {
+          body: string | null
+          created_at: string
+          deleted_at: string | null
+          delivered_at: string | null
+          duration_seconds: number | null
+          edited_at: string | null
+          friendship_id: string
+          id: string
+          kind: string
+          media_path: string | null
+          opened_at: string | null
+          reactions: NonNullable<Json>
+          read_at: string | null
+          reel_id: string | null
+          reply_to: string | null
+          sender_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "chat_messages"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      chat_private_move: {
+        Args: { _friendship: string; _hidden: boolean; _token: string }
+        Returns: undefined
+      }
+      chat_private_state: { Args: { _token: string }; Returns: Json }
+      chat_private_status: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      chat_private_unlock: { Args: { _pin: string }; Returns: Json }
+      chat_private_valid: { Args: { _token: string }; Returns: boolean }
       chat_send: {
         Args: {
           _body?: string
@@ -1120,6 +1250,7 @@ export type Database = {
         Returns: string
       }
       chat_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      chat_state_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       chat_typing: {
         Args: { _friendship: string; _typing: boolean }
         Returns: undefined

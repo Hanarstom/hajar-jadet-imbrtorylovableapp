@@ -31,9 +31,9 @@ export function storyEmbed(url: string | null | undefined) {
 
 function StoryThumb({ s }: { s: StoryRow }) {
   const yt = s.embed_url ? extractYouTubeId(s.embed_url) : null;
-  if (yt) return <span className="relative block aspect-[3/4] w-16"><img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" /><Play className="absolute inset-0 m-auto h-5 w-5 fill-white text-white" /></span>;
-  if (s.embed_url) return <span className="grid aspect-[3/4] w-16 place-items-center bg-linear-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-xs font-bold text-white">Reel</span>;
-  return <Avatar src={s.image_url ?? s.profiles?.avatar_url} name={s.profiles?.display_name} className="aspect-[3/4] w-16 rounded-lg border-0 text-sm" />;
+  if (yt) return <span className="relative block aspect-[3/4] w-24"><img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" /><Play className="absolute inset-0 m-auto h-5 w-5 fill-current text-destructive-foreground" /></span>;
+  if (s.embed_url) return <span className="grid aspect-[3/4] w-24 place-items-center bg-secondary text-xs font-bold text-primary">Reel</span>;
+  return <Avatar src={s.image_url ?? s.profiles?.avatar_url} name={s.profiles?.display_name} className="aspect-[3/4] w-24 rounded-lg border-0 text-sm" />;
 }
 
 function StoryViewer({ story, onClose, canDelete, onDelete }: { story: StoryRow; onClose: () => void; canDelete: boolean; onDelete: () => void }) {
@@ -42,14 +42,14 @@ function StoryViewer({ story, onClose, canDelete, onDelete }: { story: StoryRow;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-background/90 p-4">
       <div className="glass relative w-full max-w-sm overflow-hidden rounded-3xl p-5">
-        <button
+        <Button variant="ghost" size="icon"
           type="button"
           aria-label="Close story"
           onClick={onClose}
           className="absolute right-3 top-3 z-10 rounded-full bg-background/70 p-1.5"
         >
           <X className="h-4 w-4" />
-        </button>
+        </Button>
         <div className="flex items-center gap-2">
           <Avatar
             src={story.profiles?.avatar_url}
@@ -69,7 +69,7 @@ function StoryViewer({ story, onClose, canDelete, onDelete }: { story: StoryRow;
             title="Status video"
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
-            className="mt-4 aspect-[9/16] max-h-[65vh] w-full rounded-2xl border-0 bg-black"
+            className="mt-4 aspect-[9/16] max-h-[65vh] w-full rounded-2xl border-0 bg-secondary"
           />
         )}
         {story.embed_url && !embed && <p className="mt-4 text-sm text-muted-foreground">لا يمكن عرض هذا المحتوى هنا.</p>}
@@ -145,7 +145,7 @@ export function Stories() {
   const preview = storyEmbed(link.trim());
 
   return (
-    <section dir="rtl" className="border-b border-border pb-2 pt-0">
+    <section dir="rtl" className="stories-band pb-1 pt-0">
       <div className="flex items-center justify-between px-1 pb-2">
         <h2 className="text-base font-bold text-foreground">
           القصص · Stories
@@ -153,33 +153,33 @@ export function Stories() {
         
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto pb-2">
         {user && (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setComposing((v) => !v)}
-            className="flex w-16 shrink-0 flex-col items-center gap-1"
+            className="h-auto w-24 shrink-0 flex-col items-center gap-1 p-0"
           >
-            <span className="grid aspect-[3/4] w-16 place-items-center rounded-lg border border-border bg-secondary text-primary">
-              <Plus className="h-5 w-5" />
+            <span className="grid aspect-[3/4] w-24 place-items-center rounded-lg border border-border bg-secondary text-primary">
+              <span className="flex flex-col items-center gap-3"><Avatar name="Jadit" className="h-10 w-10"/><Plus className="h-6 w-6"/></span>
             </span>
-            <span className="truncate text-[10px] text-muted-foreground">أضف</span>
-          </button>
+            <span className="truncate text-xs font-semibold text-foreground">إنشاء حالة</span>
+          </Button>
         )}
         {stories.data?.map((s) => (
-          <button
+          <Button variant="ghost"
             key={s.id}
             type="button"
             onClick={() => setActive(s)}
-            className="flex w-16 shrink-0 flex-col items-center gap-1"
+            className="h-auto w-24 shrink-0 flex-col items-center gap-1 p-0"
           >
             <span className="block overflow-hidden rounded-lg border border-border">
               <StoryThumb s={s} />
             </span>
-            <span className="w-16 truncate text-center text-xs text-muted-foreground">
-              {s.profiles?.username}
+            <span className="w-24 truncate text-center text-xs text-muted-foreground">
+              {s.profiles?.display_name || s.profiles?.username}
             </span>
-          </button>
+          </Button>
         ))}
         {stories.data?.length === 0 && !user && (
           <p className="py-3 text-xs text-muted-foreground">No stories yet.</p>
@@ -208,7 +208,7 @@ export function Stories() {
             dir="ltr"
           />
           {link.trim() && !preview && <p className="text-xs text-destructive">الرابط غير صالح أو لا يسمح بالعرض داخل المنصة.</p>}
-          {preview && <iframe src={reelEmbedUrl(link.trim()) ?? ""} title="معاينة" className="mx-auto aspect-[9/16] h-64 rounded-xl border-0 bg-black" />}
+          {preview && <iframe src={reelEmbedUrl(link.trim()) ?? ""} title="معاينة" className="mx-auto aspect-[9/16] h-64 rounded-xl border-0 bg-secondary" />}
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={publish.isPending}>
               Share story

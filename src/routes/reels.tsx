@@ -13,16 +13,16 @@ const REELS_PAGE_SIZE = 9;
 export const Route = createFileRoute("/reels")({
   head: () => ({
     meta: [
-      { title: "Reels — Shorts, TikTok & Instagram on Neon" },
+      { title: "الريلز — Jadit" },
       {
         name: "description",
         content:
-          "Watch the newest vertical reels shared by Neon creators from YouTube Shorts, Instagram, Facebook and TikTok.",
+          "شاهد الريلز العمودية وتفاعل مع صانعي المحتوى في Jadit.",
       },
-      { property: "og:title", content: "Neon Reels" },
+      { property: "og:title", content: "ريلز Jadit" },
       {
         property: "og:description",
-        content: "Vertical reels from the Neon creator community.",
+        content: "ريلز عمودية من مجتمع Jadit.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -53,15 +53,11 @@ function Reels() {
   const reelPosts = reels.data?.pages.flat() ?? [];
 
   return (
-    <Layout>
-      <div className="space-y-4">
-        <h1 className="px-1 text-xs font-bold uppercase tracking-[0.22em] text-muted-foreground">
-          الريلز · Reels
-        </h1>
-        <SponsoredSlot id="reels-top" />
+    <Layout immersive>
+      <div className="reels-stream" aria-label="الريلز">
         {reels.isLoading && <p className="text-sm text-muted-foreground">جارٍ تحميل الريلز…</p>}
         {reelPosts.map((post, i) => (
-          <div key={post.id} className="space-y-4">
+          <div key={post.id} className="reel-slide">
             <PostCard post={post} currentUserId={user?.id} variant="reel" />
             <SponsoredSlot id={`reels-${i}`} />
           </div>

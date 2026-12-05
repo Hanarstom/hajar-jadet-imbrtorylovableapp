@@ -16,7 +16,7 @@ import { SocialBar } from "@/components/SocialBar";
 
 export const PLATFORM_NAME = "منصة حجر الجاديت الإمبراطوري";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children, immersive = false }: { children: React.ReactNode; immersive?: boolean }) {
   const { user } = useSession();
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
@@ -31,14 +31,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className={`min-h-screen bg-background text-foreground ${immersive ? "reels-shell" : "social-shell"}`}>
       <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto max-w-3xl px-4 py-3">
           <div dir="rtl" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:gap-4">
             <Link to="/" className="flex min-w-0 items-center gap-2">
               <img src="/icon-192.png" alt="" className="hidden h-9 w-9 shrink-0 rounded-lg sm:block" />
-              <span className="block text-[14px] font-bold leading-relaxed text-primary sm:text-lg">
-                {PLATFORM_NAME}
+              <span className="block min-w-0 font-bold leading-relaxed text-primary">
+                <span className="block text-xl">Jadit</span><span className="hidden text-xs sm:block">{PLATFORM_NAME}</span>
               </span>
             </Link>
             <div className="platform-header-tools flex shrink-0 items-center gap-0.5 sm:gap-1">
@@ -89,8 +89,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </form>
         </div>
       </header>
-      <main className="platform-main mx-auto max-w-3xl px-4 pb-44 pt-4 sm:px-6">{children}</main>
-      <TextPostFab />
+      <main className={immersive ? "platform-main reels-main" : "platform-main mx-auto max-w-3xl px-3 pb-44 pt-3 sm:px-6"}>{children}</main>
+      {!immersive && <TextPostFab />}
       <SocialBar />
       <BottomNav />
     </div>

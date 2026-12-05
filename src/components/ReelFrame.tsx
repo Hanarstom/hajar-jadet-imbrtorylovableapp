@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw, Volume2, VolumeX, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { claimReel, releaseReel, subscribeReel } from "@/lib/videoBus";
 import type { Platform } from "@/lib/neon";
@@ -18,7 +19,9 @@ export function ReelFrame({
   platform,
   title,
   onVisibleTwoSeconds,
+  immersive = false,
 }: {
+  immersive?: boolean;
   postId: string;
   embed: string;
   platform: Platform | null;
@@ -29,6 +32,15 @@ export function ReelFrame({
   const [active, setActive] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const counted = useRef(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [controls, setControls] = useState(true);
+  function toggleMute() {
+    const next = !muted; setMuted(next);
+    if (platform === 'youtube') frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: next ? 'mute' : 'unMute', args: [] }), 'https://www.youtube.com');
+  }
+  const playerUrl = platform === 'youtube' ? `${embed}&enablejsapi=1&controls=${immersive ? 0 : 1}` : embed;
+
 
   useEffect(() => {
     const unsub = subscribeReel((id) => setActive(id === postId));
@@ -96,20 +108,23 @@ export function ReelFrame({
   return (
     <div
       ref={wrapRef}
-      className="reel-frame relative overflow-hidden rounded-lg bg-secondary"
+      className={`reel-frame relative overflow-hidden bg-secondary ${immersive ? "reel-frame-immersive" : "rounded-lg"}`}
+      data-controls={controls}
     >
       {active ? (
         <iframe
           key={`${postId}-${replayKey}`}
-          src={embed}
+          ref={frame}
+          src={playerUrl}
+          onLoad={() => { if (!muted && platform === "youtube") frame.current?.contentWindow?.postMessage(JSON.stringify({event:"command",func:"unMute",args:[]}), "https://www.youtube.com"); }}
           title={title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           loading="lazy"
-          className="aspect-[9/16] w-full"
+          className="aspect-[9/16] w-full border-0"
         />
       ) : (
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => claimReel(postId)}
           className="grid aspect-[9/16] w-full place-items-center bg-secondary/50"
@@ -118,17 +133,22 @@ export function ReelFrame({
           <span className="grid h-16 w-16 place-items-center rounded-full border border-border bg-background/70 text-foreground">
             <Play className="h-7 w-7" />
           </span>
-        </button>
+        </Button>
       )}
 
+      {immersive && active && <>
+        <Button variant="ghost" aria-label={controls ? 'إخفاء عناصر التحكم' : 'إظهار عناصر التحكم'} className="reel-controls-toggle" onClick={() => setControls(v => !v)}>{controls ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</Button>
+        {platform === 'youtube' && <Button variant="ghost" size="icon" className="reel-mute" aria-label={muted ? 'تشغيل صوت الريل' : 'كتم صوت الريل'} onClick={toggleMute}>{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</Button>}
+        {platform === 'youtube' && <div className="reel-tap-surface" onClick={() => setControls(v => !v)} onTouchStart={e => { const touch=e.touches[0]; if (touch) e.currentTarget.dataset['startY']=String(touch.clientY); }} onTouchEnd={e => { const touch=e.changedTouches[0]; if (!touch) return; const delta=Number(e.currentTarget.dataset['startY'])-touch.clientY; if(Math.abs(delta)>45) { const item=wrapRef.current?.closest('.reel-slide'); const target=delta>0?item?.nextElementSibling:item?.previousElementSibling; target?.scrollIntoView({behavior:'smooth',block:'start'}); } }} />}
+      </>}
       {platform === "instagram" && active && (
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => setReplayKey((k) => k + 1)}
           className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded-full border border-primary/40 bg-background/85 px-3 py-1.5 text-xs font-bold text-primary"
         >
           <RotateCcw className="h-4 w-4" /> إعادة التشغيل هنا
-        </button>
+        </Button>
       )}
     </div>
   );

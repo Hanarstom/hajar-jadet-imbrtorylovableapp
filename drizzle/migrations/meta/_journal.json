@@ -50,6 +50,13 @@
       "when": 1796256398080,
       "tag": "0006_stories_embeds_and_voice_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796455631661,
+      "tag": "0007_private_conversation_space",
+      "breakpoints": true
     }
   ]
 }

@@ -1199,6 +1199,34 @@ export type Database = {
         }
         Returns: undefined
       }
+      chat_private_lock: { Args: { _token: string }; Returns: undefined }
+      chat_private_message: {
+        Args: { _message: string; _token: string }
+        Returns: {
+          body: string | null
+          created_at: string
+          deleted_at: string | null
+          delivered_at: string | null
+          duration_seconds: number | null
+          edited_at: string | null
+          friendship_id: string
+          id: string
+          kind: string
+          media_path: string | null
+          opened_at: string | null
+          reactions: NonNullable<Json>
+          read_at: string | null
+          reel_id: string | null
+          reply_to: string | null
+          sender_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "chat_messages"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       chat_private_messages: {
         Args: { _before?: string; _friendship: string; _token: string }
         Returns: {
@@ -1303,10 +1331,12 @@ export type Database = {
         Args: { _meta: string; _post_id: string; _type: string }
         Returns: undefined
       }
+      post_share_count: { Args: { _post: string }; Returns: number }
       purge_expired_chat: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      record_post_share: { Args: { _post: string }; Returns: undefined }
       record_watch_time: { Args: { _seconds: number }; Returns: undefined }
       register_post_view: { Args: { _post_id: string }; Returns: undefined }
       register_profile_view: {

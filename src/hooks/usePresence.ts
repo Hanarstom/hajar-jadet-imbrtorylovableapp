@@ -6,6 +6,8 @@ import { useSession } from "@/hooks/useSession";
 const HEARTBEAT_MS = 10_000;
 
 function invalidatePresence(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: ["private-chat"] });
+  void queryClient.invalidateQueries({ queryKey: ["private-space"] });
   void queryClient.invalidateQueries({ queryKey: ["feed"] });
   void queryClient.invalidateQueries({ queryKey: ["reels"] });
   void queryClient.invalidateQueries({ queryKey: ["profile"] });

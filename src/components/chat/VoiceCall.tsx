@@ -7,7 +7,9 @@ import { useSession } from '@/hooks/useSession';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { CALL_DISCONNECT_GRACE_MS, CALL_RING_TIMEOUT_MS, callEndedRemotely, canStartCall, isCallSignalKind } from '@/lib/call-rules';
-import { chatStateOptions, type Friendship } from '@/lib/chat';
+import { type Friendship } from '@/lib/chat';
+import { usePrivateSpace } from './PrivateSpace';
+import { useRouterState } from '@tanstack/react-router';
 
 export type CallPeer = Pick<Friendship, 'peer_id' | 'display_name' | 'username' | 'avatar_url'>;
 type CallStatus = 'ringing' | 'connecting' | 'active';
@@ -47,6 +49,8 @@ function candidateFromPayload(signal: Signal): RTCIceCandidateInit | null {
 
 export function VoiceCallProvider({ children }: { children: ReactNode }) {
   const { user } = useSession();
+  const { token } = usePrivateSpace();
+  const privateOpen = useRouterState({ select: s => s.location.pathname === '/chat' && s.location.search['private'] === true });
   const [call, setCallState] = useState<CallState | null>(null);
   const [starting, setStarting] = useState(false);
   const callRef = useRef<CallState | null>(null);
@@ -190,6 +194,11 @@ export function VoiceCallProvider({ children }: { children: ReactNode }) {
         await sendSignal(signal.from_id, signal.call_id, 'busy', {}).catch(() => {});
         return;
       }
+      const { data: links, error: linksError } = await supabase.from('chat_friendships').select('id').eq('status', 'accepted').or(`and(requester_id.eq.${user.id},recipient_id.eq.${signal.from_id}),and(requester_id.eq.${signal.from_id},recipient_id.eq.${user.id})`);
+      if (linksError || !links?.[0]) return;
+      const { data: hidden, error: hiddenError } = await supabase.rpc('chat_is_hidden', { _friendship: links[0].id });
+      if (hiddenError) return;
+      if (hidden && (!token || !privateOpen)) { toast.message('لديك تنبيه خاص جديد'); return; }
       let peer = friendsRef.current.find(friend => friend.peer_id === signal.from_id);
       if (!peer) {
         const { data } = await supabase.from('profiles').select('id,username,display_name,avatar_url').eq('id', signal.from_id).maybeSingle();
@@ -244,7 +253,7 @@ export function VoiceCallProvider({ children }: { children: ReactNode }) {
       cleanup();
       toast.message(signal.kind === 'busy' ? 'الطرف الآخر مشغول بمكالمة' : signal.kind === 'reject' ? 'تم رفض المكالمة' : 'انتهت المكالمة');
     }
-  }, [cleanup, drainCandidates, finishWithSignal, sendSignal, setCall, startRing, stopRing, user]);
+  }, [cleanup, drainCandidates, finishWithSignal, sendSignal, setCall, startRing, stopRing, user, token, privateOpen]);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') cleanup(); });

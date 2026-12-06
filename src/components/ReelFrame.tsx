@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Play, RotateCcw, Volume2, VolumeX, Eye, EyeOff } from "lucide-react";
+import { Play, Pause, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { claimReel, releaseReel, subscribeReel } from "@/lib/videoBus";
@@ -35,6 +35,11 @@ export function ReelFrame({
   const frame = useRef<HTMLIFrameElement>(null);
   const [muted, setMuted] = useState(true);
   const [controls, setControls] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const touchStart = useRef<number | undefined>(undefined);
+  const swiped = useRef(false);
+  useEffect(() => { if (!active) { setPaused(false); return; } if (!immersive || !controls) return; const timer = window.setTimeout(() => setControls(false), 3000); return () => window.clearTimeout(timer); }, [active, immersive, controls]);
+  function togglePlayback() { const next = !paused; setPaused(next); frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: next ? "pauseVideo" : "playVideo", args: [] }), "https://www.youtube.com"); }
   function toggleMute() {
     const next = !muted; setMuted(next);
     if (platform === 'youtube') frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: next ? 'mute' : 'unMute', args: [] }), 'https://www.youtube.com');
@@ -110,6 +115,7 @@ export function ReelFrame({
       ref={wrapRef}
       className={`reel-frame relative overflow-hidden bg-secondary ${immersive ? "reel-frame-immersive" : "rounded-lg"}`}
       data-controls={controls}
+      data-platform={platform}
     >
       {active ? (
         <iframe
@@ -137,9 +143,9 @@ export function ReelFrame({
       )}
 
       {immersive && active && <>
-        <Button variant="ghost" aria-label={controls ? 'إخفاء عناصر التحكم' : 'إظهار عناصر التحكم'} className="reel-controls-toggle" onClick={() => setControls(v => !v)}>{controls ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</Button>
+        <Button variant="ghost" aria-label={paused ? 'متابعة الريل' : 'إيقاف الريل'} className="reel-controls-toggle" onClick={togglePlayback}>{paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}</Button>
         {platform === 'youtube' && <Button variant="ghost" size="icon" className="reel-mute" aria-label={muted ? 'تشغيل صوت الريل' : 'كتم صوت الريل'} onClick={toggleMute}>{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</Button>}
-        {platform === 'youtube' && <div className="reel-tap-surface" onClick={() => setControls(v => !v)} onTouchStart={e => { const touch=e.touches[0]; if (touch) e.currentTarget.dataset['startY']=String(touch.clientY); }} onTouchEnd={e => { const touch=e.changedTouches[0]; if (!touch) return; const delta=Number(e.currentTarget.dataset['startY'])-touch.clientY; if(Math.abs(delta)>45) { const item=wrapRef.current?.closest('.reel-slide'); const target=delta>0?item?.nextElementSibling:item?.previousElementSibling; target?.scrollIntoView({behavior:'smooth',block:'start'}); } }} />}
+        <div className="reel-tap-surface" onClick={() => { if (!swiped.current) setControls(v => !v); swiped.current = false; }} onTouchStart={e => { touchStart.current = e.touches[0]?.clientY; swiped.current = false; }} onTouchEnd={e => { const touch = e.changedTouches[0]; const start = touchStart.current; touchStart.current = undefined; if (!touch || start === undefined) return; const delta = start - touch.clientY; if (Math.abs(delta) > 45) { swiped.current = true; const item = wrapRef.current?.closest('.reel-slide'); const target = delta > 0 ? item?.nextElementSibling : item?.previousElementSibling; if (target?.classList.contains('reel-slide')) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); } }} />
       </>}
       {platform === "instagram" && active && (
         <Button variant="ghost"

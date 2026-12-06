@@ -16,6 +16,7 @@ const TEXT: Record<string, string> = {
   reaction: "تفاعل جديد على الريل الخاص بك ❤️",
   avatar: "أحد أصدقائك حدّث صورته الشخصية 🖼️",
   admin: "إعلان جديد من إدارة المنصة 📣",
+  private_message: "لديك تنبيه خاص جديد",
   chat_message: "وصلتك رسالة خاصة جديدة",
   chat_request: "وصل طلب صداقة جديد",
 };
@@ -28,6 +29,7 @@ export function useNotificationAlerts() {
   const { user } = useSession();
   const seen = useRef<Set<string> | null>(null);
 
+  useEffect(() => { seen.current = null; }, [user?.id]);
   useEffect(() => {
     if (user) void ensureNotificationPermission();
   }, [user]);

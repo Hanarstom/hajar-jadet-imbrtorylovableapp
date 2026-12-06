@@ -19,7 +19,7 @@ const FEED_PAGE_SIZE = 8;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "منصة حجر الجاديت الإمبراطوري — ريلز عمودية" },
+      { title: "Jadit — الرئيسية ومجتمع حجر الجاديت الإمبراطوري" },
       {
         name: "description",
         content:
@@ -116,7 +116,7 @@ function Feed() {
 
         <SponsoredSlot id="feed-top" />
 
-        {feed.isLoading && <p className="text-sm text-muted-foreground">جارٍ تحميل الريلز…</p>}
+        {feed.isLoading && <p className="text-sm text-muted-foreground">جارٍ تحميل المنشورات…</p>}
         {feedPosts.map((post, i) => (
           <div key={post.id} className="space-y-4">
             <PostCard post={post} currentUserId={user?.id} />
@@ -124,7 +124,7 @@ function Feed() {
           </div>
         ))}
         {feedPosts.length === 0 && !feed.isLoading && (
-          <p className="text-sm text-muted-foreground">لا ريلز بعد — كن الأول.</p>
+          <p className="text-sm text-muted-foreground">لا منشورات بعد — كن الأول.</p>
         )}
         <InfiniteScrollTrigger
           hasMore={!!feed.hasNextPage}

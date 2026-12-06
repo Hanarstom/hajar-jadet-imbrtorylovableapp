@@ -166,11 +166,14 @@ export function PostCard({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const shares = useQuery({ queryKey: ['share-count', post.id], queryFn: async () => { const { data, error } = await supabase.rpc('post_share_count', { _post: post.id }); if (error) throw error; return Number(data ?? 0); }, refetchInterval: 15000 });
+  async function recordShare() { if (!currentUserId) return; const { error } = await supabase.rpc('record_post_share', { _post: post.id }); if (!error) void qc.invalidateQueries({ queryKey: ['share-count', post.id] }); }
   async function copyNeonLink() {
     const url = `${window.location.origin}/r/${post.id}`;
     try {
       await navigator.clipboard.writeText(url);
       toast.success("تم نسخ الرابط");
+      void recordShare();
     } catch {
       toast.error(url);
     }
@@ -185,7 +188,7 @@ export function PostCard({
     <div className="reel-overlay-actions">
       <Reactions postId={post.id} currentUserId={currentUserId} vertical />
       <Button variant="ghost" className="reel-action" aria-label="تعليقات الريل" onClick={()=>setShowComments(true)}><MessageCircle className="h-7 w-7"/><span>{commentCount.data ?? 0}</span></Button>
-      <Button variant="ghost" className="reel-action" aria-label="مشاركة الريل" onClick={()=>setShowShare(true)}><Share2 className="h-7 w-7"/><span>مشاركة</span></Button>
+      <Button variant="ghost" className="reel-action" aria-label="مشاركة الريل" onClick={()=>setShowShare(true)}><Share2 className="h-7 w-7"/><span>{formatCount(shares.data ?? 0)}</span></Button>
       <Button variant="ghost" className="reel-action" aria-label="حفظ الريل" onClick={()=>toggleSave.mutate()}><Bookmark className={`h-7 w-7 ${saved.data?'fill-current':''}`}/><span>حفظ</span></Button>
       <Button variant="ghost" className="reel-action" aria-label="خيارات الريل" onClick={()=>setShowMore(true)}><MoreHorizontal className="h-6 w-6"/></Button>
     </div>

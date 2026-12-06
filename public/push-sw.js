@@ -11,13 +11,13 @@ self.addEventListener("push", (event) => {
   }
   event.waitUntil(
     self.registration.showNotification(d.title || "منصة حجر الجاديت الإمبراطوري", {
-      body: d.body || "لديك إشعار جديد",
+      body: d.private ? "لديك تنبيه خاص جديد" : d.body || "لديك إشعار جديد",
       icon: "/icon-192.png",
       badge: "/icon-192.png",
       dir: "rtl",
       lang: "ar",
       vibrate: [200, 100, 200],
-      data: { url: d.url || "/" },
+      data: { url: d.private ? "/" : d.url || "/", private: !!d.private },
     }),
   );
 });
@@ -32,6 +32,7 @@ self.addEventListener("notificationclick", (event) => {
       for (const c of all) {
         if (new URL(c.url).origin === self.location.origin) {
           await c.focus();
+          if (event.notification.data?.private) return;
           return c.navigate(url);
         }
       }

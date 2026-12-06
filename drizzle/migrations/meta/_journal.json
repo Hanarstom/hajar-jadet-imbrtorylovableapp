@@ -57,6 +57,13 @@
       "when": 1796455631661,
       "tag": "0007_private_conversation_space",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796543010935,
+      "tag": "0008_complete_private_space_access_and_share_counts",
+      "breakpoints": true
     }
   ]
 }

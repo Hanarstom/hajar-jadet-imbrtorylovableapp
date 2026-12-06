@@ -33,3 +33,9 @@
 
 ## Google sign-in
 - Google uses the managed Lovable OAuth helper; linking relies on same verified email merging into the existing account, so no duplicate accounts or manual identity linking.
+
+## Private-space completion
+- Mount the private-space provider above calls and routes; keep unlock tokens in memory and revoke them on lock so private reads and call alerts share one gate.
+- Read hidden lists, pages and old quotes through token-checked owner RPCs, never through the normal message query; retain the original friendships and attachments.
+- Scrub hidden chat notifications again at push delivery and suppress named incoming-call panels outside the unlocked space to prevent cached events revealing peers.
+- Record completed shares with the owner-authorized RPC and expose only aggregate counts in the reel interface.

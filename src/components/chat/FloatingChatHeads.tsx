@@ -48,7 +48,7 @@ export function FloatingChatHeads() {
     enabled: !!openId && !!openFriendship && pathname !== '/chat',
     refetchInterval: 5_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('chat_messages').select('*').eq('friendship_id', openId!).order('created_at', { ascending: false }).limit(30);
+      const { data, error } = await supabase.from('chat_messages').select('*').eq('friendship_id', openId ?? '').order('created_at', { ascending: false }).limit(30);
       if (error) throw new Error(error.message);
       return (data ?? []).reverse() as ChatRow[];
     },

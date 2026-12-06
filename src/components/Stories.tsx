@@ -148,7 +148,7 @@ export function Stories() {
     <section dir="rtl" className="stories-band pb-1 pt-0">
       <div className="flex items-center justify-between px-1 pb-2">
         <h2 className="text-base font-bold text-foreground">
-          القصص · Stories
+          القصص
         </h2>
         
       </div>
@@ -197,7 +197,7 @@ export function Stories() {
           <Input
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="Story text…"
+            placeholder="نص الحالة…"
             maxLength={200}
           />
           <Input
@@ -211,7 +211,7 @@ export function Stories() {
           {preview && <iframe src={reelEmbedUrl(link.trim()) ?? ""} title="معاينة" className="mx-auto aspect-[9/16] h-64 rounded-xl border-0 bg-secondary" />}
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={publish.isPending}>
-              Share story
+              نشر الحالة
             </Button>
           </div>
         </form>

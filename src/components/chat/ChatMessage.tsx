@@ -11,6 +11,7 @@ import { openChatImage } from '@/lib/chat-media.functions';
 import { CHAT_REACTIONS, receiptStatus, canOpenOnce, durationLabel } from '@/lib/chat-message-rules';
 import { extractYouTubeId, detectPlatform } from '@/lib/neon';
 import { PlatformIcon } from '@/components/PlatformIcons';
+import { usePrivateSpace } from './PrivateSpace';
 import { toast } from 'sonner';
 export type ChatRow = Database['public']['Tables']['chat_messages']['Row'];
 
@@ -70,9 +71,10 @@ export function ChatReelCard({ id }: { id: string }) {
 }
 
 export function ChatMessage({ message: m, rows, userId, blocked, selected, onSelect, onReply, onEdit, onDelete, onReact, onJump }: { message: ChatRow; rows: ChatRow[]; userId: string; blocked: boolean; selected: boolean; onSelect: () => void; onReply: () => void; onEdit: () => void; onDelete: () => void; onReact: (emoji: string | null) => void; onJump: (message: ChatRow) => void }) {
+  const { token } = usePrivateSpace();
   const mine = m.sender_id === userId;
   const knownQuote = rows.find(row => row.id === m.reply_to);
-  const quote = useQuery({ queryKey: ['chat-quote', m.reply_to], enabled: !!m.reply_to && !knownQuote && !m.deleted_at, queryFn: async () => { if (!m.reply_to) return null; const { data } = await supabase.from('chat_messages').select('*').eq('id', m.reply_to).maybeSingle(); return data; } });
+  const quote = useQuery({ queryKey: ['chat-quote', m.reply_to, token], enabled: !!m.reply_to && !knownQuote && !m.deleted_at, queryFn: async () => { if (!m.reply_to) return null; if (token) { const { data, error } = await supabase.rpc('chat_private_message', { _token: token, _message: m.reply_to }); if (error) throw new Error(error.message); if (data?.[0]) return data[0]; } const { data } = await supabase.from('chat_messages').select('*').eq('id', m.reply_to).maybeSingle(); return data; } });
   const quoted = knownQuote ?? quote.data;
   const reacts = Object.values((m.reactions ?? {}) as Record<string, string>);
   const myReact = ((m.reactions ?? {}) as Record<string, string>)[userId];

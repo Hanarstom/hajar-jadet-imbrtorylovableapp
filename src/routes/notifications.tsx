@@ -12,16 +12,16 @@ import { useWebPush } from "@/hooks/useWebPush";
 export const Route = createFileRoute("/notifications")({
   head: () => ({
     meta: [
-      { title: "الإشعارات — Neon Reels Alerts" },
+      { title: "الإشعارات — Jadit" },
       {
         name: "description",
         content:
-          "See who followed you, commented on your reels or reacted to them on Neon, in real time.",
+          "تابع إشعارات مجتمع حجر الجاديت الإمبراطوري وتفاعلاته ورسائلك.",
       },
-      { property: "og:title", content: "Neon Notifications" },
+      { property: "og:title", content: "إشعارات Jadit" },
       {
         property: "og:description",
-        content: "Follows, comments and reactions on your Neon reels.",
+        content: "التفاعلات والمتابعات والرسائل في Jadit.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -84,10 +84,11 @@ function Notifications() {
 
   const markRead = useMutation({
     mutationFn: async () => {
+      if (!user) return;
       const { error } = await supabase
         .from("notifications")
         .update({ is_read: true })
-        .eq("user_id", user!.id)
+        .eq("user_id", user.id)
         .eq("is_read", false);
       if (error) throw error;
     },
@@ -99,7 +100,8 @@ function Notifications() {
 
   const clearAll = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("notifications").delete().eq("user_id", user!.id);
+      if (!user) return;
+      const { error } = await supabase.from("notifications").delete().eq("user_id", user.id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -175,7 +177,7 @@ function Notifications() {
             const a = actors.data?.find((x) => x.id === n.actor_id);
             const name = a?.display_name || a?.username || "شخص ما";
             const text =
-              n.type === "follow"
+              n.type === "private_message" ? "لديك تنبيه خاص جديد" : n.type === "follow"
                 ? `${name} بدأ بمتابعتك`
                 : n.type === "avatar"
                   ? `${name} حدّث صورة ملفه الشخصي 🖼️`
@@ -197,17 +199,13 @@ function Notifications() {
                   n.is_read ? "" : "border border-destructive/40"
                 }`}
               >
-                <Avatar
-                  src={a?.avatar_url ?? null}
-                  name={name}
-                  className="h-10 w-10 shrink-0 text-sm"
-                />
+                {n.type === "private_message" ? <Bell className="h-10 w-10 shrink-0 p-2 text-muted-foreground" /> : <Avatar src={a?.avatar_url ?? null} name={name} className="h-10 w-10 shrink-0 text-sm" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{text}</span>
                   <span className="block text-[11px] text-muted-foreground">
                     {new Date(n.created_at).toLocaleString()}
                   </span>
-                  {n.chat_id && <Link to="/chat" search={{ conversation:n.chat_id }} className="text-xs text-primary underline">{n.type==='chat_request'?'عرض الطلب':'فتح المحادثة'}</Link>}
+                  {n.type !== "private_message" && n.chat_id && <Link to="/chat" search={{ conversation:n.chat_id }} className="text-xs text-primary underline">{n.type==='chat_request'?'عرض الطلب':'فتح المحادثة'}</Link>}
                 </span>
                 <Icon className="h-4 w-4 shrink-0 text-destructive" />
               </li>

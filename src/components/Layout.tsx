@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { captureReferralFromUrl } from "@/lib/fingerprint";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, LogOut, BarChart3, Bell } from "lucide-react";
@@ -12,6 +12,8 @@ import { useNotificationAlerts } from "@/hooks/useNotificationAlerts";
 import { useWebPush } from "@/hooks/useWebPush";
 import { SettingsMenu } from "@/components/SettingsMenu";
 import { TextPostFab } from "@/components/TextPostFab";
+import { usePrivateSpace } from "@/components/chat/PrivateSpace";
+import { SEARCH_HOLD_MS } from "@/lib/chat-space-rules";
 import { SocialBar } from "@/components/SocialBar";
 
 export const PLATFORM_NAME = "منصة حجر الجاديت الإمبراطوري";
@@ -19,6 +21,10 @@ export const PLATFORM_NAME = "منصة حجر الجاديت الإمبراطو�
 export function Layout({ children, immersive = false }: { children: React.ReactNode; immersive?: boolean }) {
   const { user } = useSession();
   const navigate = useNavigate();
+  const { openGate } = usePrivateSpace();
+  const hold = useRef<number | undefined>(undefined);
+  const cancelHold = () => window.clearTimeout(hold.current);
+  useEffect(() => () => window.clearTimeout(hold.current), []);
   const [term, setTerm] = useState("");
   useEffect(() => captureReferralFromUrl(), []);
   usePresenceHeartbeat();
@@ -73,12 +79,13 @@ export function Layout({ children, immersive = false }: { children: React.ReactN
 
           <form
             dir="rtl"
-            className="mt-3 flex items-center gap-3 rounded-full border border-border bg-secondary px-4 py-1.5"
+            className="relative mt-3 flex items-center gap-3 rounded-full border border-border bg-secondary px-4 py-1.5"
             onSubmit={(e) => {
               e.preventDefault();
               navigate({ to: "/friends" });
             }}
           >
+            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-10 touch-none" onPointerDown={e => { e.preventDefault(); hold.current = window.setTimeout(() => openGate(), SEARCH_HOLD_MS); }} onPointerUp={cancelHold} onPointerLeave={cancelHold} onPointerCancel={cancelHold} onContextMenu={e => e.preventDefault()} />
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <Input
               value={term}

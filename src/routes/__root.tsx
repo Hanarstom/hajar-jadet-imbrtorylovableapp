@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { VoiceCallProvider } from "@/components/chat/VoiceCall";
+import { PrivateSpaceProvider } from "@/components/chat/PrivateSpace";
 import { FloatingChatHeads } from "@/components/chat/FloatingChatHeads";
 
 function NotFoundComponent() {
@@ -132,12 +133,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <PrivateSpaceProvider>
       <VoiceCallProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <FloatingChatHeads />
         <Toaster />
       </VoiceCallProvider>
+      </PrivateSpaceProvider>
     </QueryClientProvider>
   );
 }

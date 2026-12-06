@@ -13,7 +13,7 @@ export function usePrivateSpace() { const value=useContext(Context); if(!value) 
 export function PrivateSpaceProvider({ children }: { children: ReactNode }) {
   const {user}=useSession(); const navigate=useNavigate(); const qc=useQueryClient();
   const [token,setToken]=useState<string>(); const [open,setOpen]=useState(false); const [exists,setExists]=useState<boolean>();
-  const [pin,setPin]=useState(''); const [confirmation,setConfirmation]=useState(''); const [busy,setBusy]=useState(false); const move=useRef<string>();
+  const [pin,setPin]=useState(''); const [confirmation,setConfirmation]=useState(''); const [busy,setBusy]=useState(false); const move=useRef<string | undefined>(undefined);
   function lock() { setToken(undefined); qc.removeQueries({queryKey:['private-space']}); qc.removeQueries({queryKey:['chat-messages']}); }
   useEffect(()=>{ lock(); setOpen(false); setPin(''); },[user?.id]);
   useEffect(()=>{ if(!token)return; const timer=window.setTimeout(lock,PRIVATE_ACCESS_MS); const hide=()=>{if(document.visibilityState==='hidden')lock();}; document.addEventListener('visibilitychange',hide);return()=>{window.clearTimeout(timer);document.removeEventListener('visibilitychange',hide);}; },[token]);

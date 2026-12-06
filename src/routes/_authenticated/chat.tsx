@@ -20,7 +20,7 @@ import { chatAction, chatStateOptions, type Peer } from '@/lib/chat';
 import { toast } from 'sonner';
 
 export const Route = createFileRoute('/_authenticated/chat')({
-  validateSearch: z.object({ conversation: z.string().uuid().optional() }),
+  validateSearch: z.object({ conversation: z.string().uuid().optional(), private: z.boolean().optional() }),
   loader: ({ context }) => context.queryClient.ensureQueryData(chatStateOptions),
   head: () => ({ meta: [
     { title: 'المحادثات الخاصة — حجر الجاديت الإمبراطوري' },

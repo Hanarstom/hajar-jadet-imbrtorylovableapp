@@ -246,7 +246,7 @@ export function PostCard({
       {post.content && <p className="mt-3 whitespace-pre-wrap text-base leading-relaxed">{post.content}</p>}
       {post.hashtags && <p className="mt-1 text-sm text-primary">{post.hashtags}</p>}
 
-      <div className={variant === "reel" ? "reel-watch-layout" : ""}>
+      <div>
       {embed && (
         <ReelFrame
           postId={post.id}

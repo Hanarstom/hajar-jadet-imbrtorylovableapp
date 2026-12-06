@@ -161,7 +161,7 @@ export function Stories() {
             className="h-auto w-24 shrink-0 flex-col items-center gap-1 p-0"
           >
             <span className="grid aspect-[3/4] w-24 place-items-center rounded-lg border border-border bg-secondary text-primary">
-              <span className="flex flex-col items-center gap-3"><Avatar name="Jadit" className="h-10 w-10"/><Plus className="h-6 w-6"/></span>
+               <span className="flex flex-col items-center gap-3"><Avatar src={null} name="Jadit" className="h-10 w-10"/><Plus className="h-6 w-6"/></span>
             </span>
             <span className="truncate text-xs font-semibold text-foreground">إنشاء حالة</span>
           </Button>
